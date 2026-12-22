@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewData["Title"] · Finora Bank Back Office</title>
+    <link rel="stylesheet" href="~/css/site.css" />
+</head>
+<body>
+    <header>
+        <strong>Finora Bank · Back Office</strong>
+        @if (User.Identity?.IsAuthenticated == true)
+        {
+            <nav>
+                <a asp-controller="Customers" asp-action="Index">Customers</a>
+                <a asp-controller="Customers" asp-action="Audit">Audit log</a>
+            </nav>
+            <span>@User.Identity.Name</span>
+            <form asp-controller="Account" asp-action="Logout" method="post">
+                <button type="submit">Sign out</button>
+            </form>
+        }
+    </header>
+    <main>
+        @if (TempData["Message"] is string message)
+        {
+            <p class="notice ok">@message</p>
+        }
+        @if (TempData["Error"] is string error)
+        {
+            <p class="notice bad">@error</p>
+        }
+        @RenderBody()
+    </main>
+</body>
+</html>

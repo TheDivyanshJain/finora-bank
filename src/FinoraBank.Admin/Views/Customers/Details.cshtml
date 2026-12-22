@@ -1,0 +1,51 @@
+@model CustomerDetail
+@{
+    var customer = Model.Customer;
+    ViewData["Title"] = customer.FullName;
+}
+<h1>@customer.FullName</h1>
+<p>
+    @customer.Email · Two-step @(customer.MfaEnabled ? "on" : "off") ·
+    <partial name="_Badge" model='(customer.LockedOut ? "Locked" : "Open", !customer.LockedOut)' /> ·
+    <a asp-action="Audit" asp-route-subjectId="@customer.UserId">Audit trail</a>
+</p>
+@if (customer.LockedOut && User.IsInRole("Admin"))
+{
+    <form asp-action="Unlock" asp-route-id="@customer.UserId" method="post">
+        <button type="submit">Unlock sign-in</button>
+    </form>
+}
+
+<h2>Accounts</h2>
+<table>
+    <thead>
+        <tr><th>Account</th><th>Type</th><th>Balance</th><th>Status</th><th>Change</th></tr>
+    </thead>
+    <tbody>
+        @foreach (var account in Model.Accounts)
+        {
+            var frozen = account.Status == "Frozen";
+            <tr>
+                <td class="mono">@account.AccountNumber</td>
+                <td>@account.Type</td>
+                <td>₹@account.Balance.ToString("N2")</td>
+                <td><partial name="_Badge" model='(account.Status, account.Status == "Active")' /></td>
+                <td>
+                    @if (User.IsInRole("Admin") && account.Status != "Closed")
+                    {
+                        <form asp-action="SetStatus" asp-route-id="@customer.UserId" method="post" class="row">
+                            <input type="hidden" name="accountId" value="@account.Id" />
+                            <input type="hidden" name="status" value="@(frozen ? "Active" : "Frozen")" />
+                            <input name="reason" required maxlength="200" placeholder="Reason" aria-label="Reason" />
+                            <button type="submit">@(frozen ? "Unfreeze" : "Freeze")</button>
+                        </form>
+                    }
+                </td>
+            </tr>
+        }
+        @if (Model.Accounts.Count == 0)
+        {
+            <tr><td colspan="5">No accounts.</td></tr>
+        }
+    </tbody>
+</table>

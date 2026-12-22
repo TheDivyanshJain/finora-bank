@@ -1,0 +1,24 @@
+body { margin: 0; font: 15px/1.5 "Segoe UI", Arial, sans-serif; background: #f4f7f6; color: #1d2b28; }
+header { display: flex; gap: 20px; align-items: center; padding: 12px 24px; background: #0b5d51; color: #fff; flex-wrap: wrap; }
+header nav { display: flex; gap: 16px; flex: 1; }
+header a { color: #fff; }
+header form { margin: 0; }
+main { max-width: 1000px; margin: 0 auto; padding: 24px; }
+table { width: 100%; border-collapse: collapse; background: #fff; margin-bottom: 16px; }
+th, td { text-align: left; padding: 8px 12px; border-bottom: 1px solid #dde5e3; vertical-align: middle; }
+a { color: #0b5d51; }
+input { padding: 7px 10px; border: 1px solid #b9c7c4; border-radius: 6px; font: inherit; }
+button { padding: 7px 14px; border: 0; border-radius: 6px; background: #c8922a; color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+.row { display: flex; gap: 10px; align-items: center; margin: 0 0 12px; }
+td .row { margin: 0; flex-wrap: wrap; }
+td .row input { width: 140px; }
+main { overflow-x: auto; }
+.card { background: #fff; border: 1px solid #dde5e3; border-radius: 10px; padding: 24px; }
+.narrow { max-width: 360px; margin: 40px auto; }
+.narrow form { display: flex; flex-direction: column; gap: 8px; }
+.badge { padding: 2px 8px; border-radius: 10px; font-size: 13px; }
+.badge.ok, .notice.ok { background: #dff2e5; color: #14612f; }
+.badge.bad, .notice.bad { background: #fbe3e1; color: #8f1f17; }
+.bad { color: #8f1f17; }
+.notice { padding: 10px 14px; border-radius: 6px; }
+.mono { font-family: Consolas, monospace; }

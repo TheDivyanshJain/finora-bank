@@ -1,0 +1,97 @@
+# Local run of the whole system over plain HTTP, for development only. Copy .env.example to .env first.
+x-dotnet: &dotnet
+  restart: on-failure
+
+x-environment: &environment
+  Jwt__SigningKey: ${JWT_SIGNING_KEY:?set it in .env}
+  ASPNETCORE_FORWARDEDHEADERS_ENABLED: "true"
+  APPLICATIONINSIGHTS_CONNECTION_STRING: ${APPLICATIONINSIGHTS_CONNECTION_STRING:-}
+
+x-auth-db: &auth-db "Server=sql;Database=FinoraBank_Auth;User Id=sa;Password=${SQL_PASSWORD:?set it in .env};TrustServerCertificate=True"
+x-accounts-db: &accounts-db "Server=sql;Database=FinoraBank_Accounts;User Id=sa;Password=${SQL_PASSWORD};TrustServerCertificate=True"
+
+services:
+  sql:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: ${SQL_PASSWORD}
+    volumes:
+      - sql-data:/var/opt/mssql
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P \"$$MSSQL_SA_PASSWORD\" -Q 'SELECT 1'"]
+      interval: 10s
+      retries: 12
+
+  auth-migrate:
+    image: finorabank-auth-api
+    build: &auth-build
+      context: .
+      dockerfile: docker/dotnet.Dockerfile
+      args: { PROJECT: FinoraBank.Auth.Api }
+    command: ["--migrate"]
+    environment:
+      <<: *environment
+      ConnectionStrings__AuthDb: *auth-db
+      Seed__AdminEmail: ${ADMIN_EMAIL:-}
+      Seed__AdminPassword: ${ADMIN_PASSWORD:-}
+    depends_on:
+      sql: { condition: service_healthy }
+
+  accounts-migrate:
+    image: finorabank-accounts-api
+    build: &accounts-build
+      context: .
+      dockerfile: docker/dotnet.Dockerfile
+      args: { PROJECT: FinoraBank.Accounts.Api }
+    command: ["--migrate"]
+    environment:
+      <<: *environment
+      ConnectionStrings__AccountsDb: *accounts-db
+    depends_on:
+      sql: { condition: service_healthy }
+
+  auth-api:
+    <<: *dotnet
+    image: finorabank-auth-api
+    build: *auth-build
+    environment:
+      <<: *environment
+      ConnectionStrings__AuthDb: *auth-db
+    depends_on:
+      auth-migrate: { condition: service_completed_successfully }
+
+  accounts-api:
+    <<: *dotnet
+    image: finorabank-accounts-api
+    build: *accounts-build
+    environment:
+      <<: *environment
+      ConnectionStrings__AccountsDb: *accounts-db
+    depends_on:
+      accounts-migrate: { condition: service_completed_successfully }
+
+  admin:
+    <<: *dotnet
+    build:
+      context: .
+      dockerfile: docker/dotnet.Dockerfile
+      args: { PROJECT: FinoraBank.Admin }
+    environment:
+      Services__Auth: http://auth-api:8080
+      Services__Accounts: http://accounts-api:8080
+      APPLICATIONINSIGHTS_CONNECTION_STRING: ${APPLICATIONINSIGHTS_CONNECTION_STRING:-}
+    ports:
+      - "127.0.0.1:5290:8080"
+    depends_on: [auth-api, accounts-api]
+
+  web:
+    build:
+      context: .
+      dockerfile: docker/web.Dockerfile
+    ports:
+      - "127.0.0.1:8080:8080"
+    depends_on: [auth-api, accounts-api]
+
+volumes:
+  sql-data:

@@ -1,0 +1,36 @@
+@model CustomerList
+@{
+    ViewData["Title"] = "Customers";
+}
+<h1>Customers</h1>
+<form asp-action="Index" method="get" class="row">
+    <input name="search" value="@Model.Search" placeholder="Name or email" aria-label="Search customers" />
+    <button type="submit">Search</button>
+</form>
+<table>
+    <thead>
+        <tr><th>Name</th><th>Email</th><th>Two-step</th><th>Sign-in</th></tr>
+    </thead>
+    <tbody>
+        @foreach (var customer in Model.Customers.Items)
+        {
+            <tr>
+                <td><a asp-action="Details" asp-route-id="@customer.UserId">@customer.FullName</a></td>
+                <td>@customer.Email</td>
+                <td>@(customer.MfaEnabled ? "On" : "Off")</td>
+                <td><partial name="_Badge" model='(customer.LockedOut ? "Locked" : "Open", !customer.LockedOut)' /></td>
+            </tr>
+        }
+    </tbody>
+</table>
+<p class="row">
+    @if (Model.Customers.Page > 1)
+    {
+        <a asp-action="Index" asp-route-search="@Model.Search" asp-route-page="@(Model.Customers.Page - 1)">Previous</a>
+    }
+    <span>Page @Model.Customers.Page of @Math.Max(Model.Customers.TotalPages, 1) · @Model.Customers.TotalCount users</span>
+    @if (Model.Customers.Page < Model.Customers.TotalPages)
+    {
+        <a asp-action="Index" asp-route-search="@Model.Search" asp-route-page="@(Model.Customers.Page + 1)">Next</a>
+    }
+</p>

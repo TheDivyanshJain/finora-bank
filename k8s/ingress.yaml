@@ -1,0 +1,31 @@
+# Replace the host names, and provide the finorabank-tls certificate (for example with cert-manager).
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: finorabank
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts: [bank.example.com, admin.bank.example.com]
+      secretName: finorabank-tls
+  rules:
+    - host: bank.example.com
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: web
+                port:
+                  number: 8080
+    - host: admin.bank.example.com
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: admin
+                port:
+                  number: 8080
