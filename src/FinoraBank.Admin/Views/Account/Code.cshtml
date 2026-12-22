@@ -1,0 +1,14 @@
+@model CodeModel
+@{
+    ViewData["Title"] = "Two-step verification";
+}
+<section class="card narrow">
+    <h1>Two-step verification</h1>
+    <form asp-action="Code" method="post">
+        <div asp-validation-summary="All" class="bad"></div>
+        <input type="hidden" asp-for="MfaToken" />
+        <label asp-for="Code"></label>
+        <input asp-for="Code" autocomplete="one-time-code" />
+        <button type="submit">Verify</button>
+    </form>
+</section>

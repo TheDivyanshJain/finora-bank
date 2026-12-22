@@ -1,0 +1,21 @@
+@model AuditPage
+@{
+    ViewData["Title"] = "Audit log";
+}
+<h1>Audit log</h1>
+
+<h2>Sign-in and security events</h2>
+<partial name="_AuditTable" model="Model.SignIns.Items" />
+<p class="row">
+    @if (Model.SignIns.Page > 1)
+    {
+        <a asp-action="Audit" asp-route-subjectId="@Model.SubjectId" asp-route-page="@(Model.SignIns.Page - 1)">Newer</a>
+    }
+    @if (Model.SignIns.Page < Model.SignIns.TotalPages)
+    {
+        <a asp-action="Audit" asp-route-subjectId="@Model.SubjectId" asp-route-page="@(Model.SignIns.Page + 1)">Older</a>
+    }
+</p>
+
+<h2>Account and money events (latest 100)</h2>
+<partial name="_AuditTable" model="Model.Money" />

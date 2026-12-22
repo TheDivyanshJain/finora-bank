@@ -1,0 +1,15 @@
+@model LoginModel
+@{
+    ViewData["Title"] = "Staff sign in";
+}
+<section class="card narrow">
+    <h1>Staff sign in</h1>
+    <form asp-action="Login" method="post">
+        <div asp-validation-summary="All" class="bad"></div>
+        <label asp-for="Email"></label>
+        <input asp-for="Email" autocomplete="username" />
+        <label asp-for="Password"></label>
+        <input asp-for="Password" autocomplete="current-password" />
+        <button type="submit">Sign in</button>
+    </form>
+</section>

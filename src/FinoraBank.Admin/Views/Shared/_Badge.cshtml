@@ -1,0 +1,2 @@
+@model (string Text, bool Good)
+<span class="badge @(Model.Good ? "ok" : "bad")">@Model.Text</span>

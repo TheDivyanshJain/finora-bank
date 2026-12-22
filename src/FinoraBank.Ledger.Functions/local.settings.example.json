@@ -1,0 +1,10 @@
+{
+  "IsEncrypted": false,
+  "Values": {
+    "AzureWebJobsStorage": "UseDevelopmentStorage=true",
+    "FUNCTIONS_WORKER_RUNTIME": "dotnet-isolated",
+    "ServiceBus": "<Service Bus connection string with Listen rights on the transfers queue>",
+    "ConnectionStrings__AccountsDb": "Server=(localdb)\\MSSQLLocalDB;Database=FinoraBank_Accounts;Trusted_Connection=True;TrustServerCertificate=True",
+    "APPLICATIONINSIGHTS_CONNECTION_STRING": ""
+  }
+}
