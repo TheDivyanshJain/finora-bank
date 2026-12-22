@@ -53,7 +53,7 @@ The web app is on http://localhost:8080 and the back office on http://localhost:
 
 - **Kubernetes** (`k8s/`, applied with `kubectl apply -k k8s`): non-root pods with read-only file systems, liveness and readiness probes, migration Jobs and a TLS ingress. SQL Server is external; secrets are created separately from `k8s/secret.example.yaml`. Replace the example host names first.
 - **Pipeline** (`.github/workflows/ci.yml`): build and tests, NuGet and npm vulnerability checks, secret scanning, CodeQL, image build and scan, then publishing to GitHub Container Registry. Deployment is off until `DEPLOY_ENABLED` is set.
-- **Limits:** the sign-in rate limit is counted per pod, the back office runs as one replica, and there are no manifests for the Function.
+- **Limits:** the sign-in rate limit is counted per pod, the back office runs as one replica, and the Function has no container image or manifests: it is meant to be deployed to Azure Functions as a package. Its code is still built with the solution in the pipeline.
 - **Not yet run:** the images, the manifests and the pipeline have not been executed.
 
 ## Monitoring and performance

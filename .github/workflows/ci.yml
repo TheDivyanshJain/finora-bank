@@ -83,7 +83,6 @@ jobs:
           - { name: accounts-api, file: docker/dotnet.Dockerfile, project: FinoraBank.Accounts.Api }
           - { name: admin, file: docker/dotnet.Dockerfile, project: FinoraBank.Admin }
           - { name: web, file: docker/web.Dockerfile }
-          - { name: functions, file: docker/functions.Dockerfile }
     env:
       IMAGE: ghcr.io/thedivyanshjain/finorabank-${{ matrix.name }}
     steps:
