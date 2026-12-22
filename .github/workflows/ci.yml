@@ -101,6 +101,8 @@ jobs:
         with:
           image: ${{ env.IMAGE }}:${{ github.sha }}
           severity-cutoff: high
+          # Prints the findings in the job log, so a failed scan says which package caused it.
+          output-format: table
           only-fixed: true
           fail-build: true
       - name: Publish
