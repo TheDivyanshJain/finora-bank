@@ -97,6 +97,15 @@ jobs:
           build-args: PROJECT=${{ matrix.project }}
           load: true
           tags: ${{ env.IMAGE }}:${{ github.sha }}
+      - name: Start the web image and request it
+        if: matrix.name == 'web'
+        run: |
+          docker run -d --name web --read-only --tmpfs /tmp -p 8080:8080 \
+            --add-host auth-api:127.0.0.1 --add-host accounts-api:127.0.0.1 "$IMAGE:$GITHUB_SHA"
+          sleep 3
+          curl --fail --silent --show-error http://localhost:8080/health || { docker logs web; exit 1; }
+          curl --fail --silent --show-error http://localhost:8080/ | grep -q "Finora"
+          curl --silent --head http://localhost:8080/ | grep -i "content-security-policy"
       - name: Scan the image
         uses: anchore/scan-action@11983a512817154c80a9db660c1a184be7513ed6 # v7.4.3
         with:

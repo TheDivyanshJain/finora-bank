@@ -5,11 +5,12 @@ RUN npm ci --no-fund --no-audit
 COPY src/FinoraBank.Web/ ./
 RUN npm run build
 
-FROM nginxinc/nginx-unprivileged:stable-alpine
-# Security fixes released after the base image was built. The image runs as user 101 again afterwards.
-USER root
-RUN apk upgrade --no-cache
-USER 101
-COPY docker/nginx.conf /etc/nginx/conf.d/default.conf
+# nginx from Alpine's own repository, which ships security fixes sooner than the prebuilt nginx images.
+FROM alpine:3.24
+RUN apk add --no-cache nginx
+COPY docker/nginx.main.conf /etc/nginx/nginx.conf
+COPY docker/nginx.conf /etc/nginx/http.d/default.conf
 COPY --from=build /web/dist /usr/share/nginx/html
+USER 101
 EXPOSE 8080
+CMD ["nginx", "-e", "/dev/stderr", "-g", "daemon off;"]
