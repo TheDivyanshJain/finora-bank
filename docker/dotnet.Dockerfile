@@ -1,6 +1,6 @@
 # Builds one ASP.NET Core service. Run from the repository root:
 #   docker build -f docker/dotnet.Dockerfile --build-arg PROJECT=FinoraBank.Auth.Api .
-FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
+FROM mcr.microsoft.com/dotnet/sdk:11.0 AS build
 ARG PROJECT
 WORKDIR /src
 COPY Directory.Build.props ./
