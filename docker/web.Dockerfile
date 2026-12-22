@@ -6,7 +6,7 @@ COPY src/FinoraBank.Web/ ./
 RUN npm run build
 
 # nginx from Alpine's own repository, which ships security fixes sooner than the prebuilt nginx images.
-FROM alpine:3.24
+FROM alpine:3.25
 # The upgrade brings in fixes released after the alpine image itself was built.
 RUN apk upgrade --no-cache && apk add --no-cache nginx
 COPY docker/nginx.main.conf /etc/nginx/nginx.conf
